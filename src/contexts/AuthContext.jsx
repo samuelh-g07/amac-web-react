@@ -1,27 +1,64 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const [sesion, setSesion] = useState(null)
+  const [sesion, setSesion] = useState(undefined)
   const [perfil, setPerfil] = useState(null)
-  const cargando = false
+  const [cargando, setCargando] = useState(true)
 
-  function entrar(datos) {
-    setSesion({ user: { id: datos.id } })
-    setPerfil({
-      rol: datos.rol,
-      nombre: datos.nombre,
+  useEffect(() => {
+    if (!supabase) {
+      setSesion(null)
+      setCargando(false)
+      return
+    }
+
+    supabase.auth.getSession().then(({ data }) => setSesion(data.session))
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
+      setSesion(nuevaSesion)
     })
-  }
 
-  function salir() {
-    setSesion(null)
-    setPerfil(null)
+    return () => subscription.unsubscribe()
+  }, [])
+
+  const sesionLista = sesion !== undefined
+  const usuarioId = sesion?.user?.id
+
+  useEffect(() => {
+    if (!sesionLista) return
+    if (!usuarioId || !supabase) {
+      setPerfil(null)
+      setCargando(false)
+      return
+    }
+
+    setCargando(true)
+    supabase
+      .from('perfiles')
+      .select('*')
+      .eq('id', usuarioId)
+      .single()
+      .then(({ data, error }) => {
+        if (error) {
+          setPerfil(null)
+        } else {
+          setPerfil(data)
+        }
+        setCargando(false)
+      })
+  }, [sesionLista, usuarioId])
+
+  const cerrarSesion = async () => {
+    if (supabase) await supabase.auth.signOut()
   }
 
   return (
-    <AuthContext.Provider value={{ sesion, perfil, cargando, entrar, salir }}>
+    <AuthContext.Provider value={{ sesion, perfil, cargando, cerrarSesion }}>
       {children}
     </AuthContext.Provider>
   )

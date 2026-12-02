@@ -1,42 +1,139 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 
-function Login() {
-  const { entrar } = useAuth()
+export default function Login() {
   const navigate = useNavigate()
-  const [rol, setRol] = useState('candidato')
+  const { sesion, perfil, cerrarSesion } = useAuth() || {}
 
-  function enviar(evento) {
-    evento.preventDefault()
-    entrar({
-      id: 'local',
-      rol,
-      nombre: rol === 'empresa' ? 'Empresa de prueba' : 'Candidato de prueba',
-    })
-    navigate(rol === 'candidato' ? '/mis-solicitudes' : '/')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(false)
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setCargando(true)
+
+    try {
+      if (!supabase) {
+        setError('Correo o contraseña incorrectos')
+        return
+      }
+
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      })
+
+      if (signInError || !data?.user) {
+        setError('Correo o contraseña incorrectos')
+        return
+      }
+
+      const { data: perfilUsuario } = await supabase
+        .from('perfiles')
+        .select('rol')
+        .eq('id', data.user.id)
+        .single()
+
+      if (perfilUsuario?.rol === 'empresa') {
+        navigate('/empresa-vacantes')
+      } else {
+        navigate('/mis-solicitudes')
+      }
+    } catch {
+      setError('Correo o contraseña incorrectos')
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  const handleCerrarSesion = async () => {
+    if (cerrarSesion) {
+      await cerrarSesion()
+    } else if (supabase) {
+      await supabase.auth.signOut()
+    }
+    navigate('/login')
   }
 
   return (
-    <main id="principal" className="pagina contenedor">
+    <main id="principal" className="pagina pagina--angosta contenedor">
       <header className="cabecera-pagina">
+        <p className="sobretitulo">Acceso</p>
         <h1>Iniciar sesión</h1>
-        <p>Esta entrada es local. El registro real queda para Supabase Auth.</p>
+        <p>Escriba su correo electrónico y contraseña para entrar a su cuenta.</p>
       </header>
-      <form className="tarjeta" onSubmit={enviar}>
-        <p className="campo-formulario">
-          <label htmlFor="rol">Entrar como</label>
-          <select id="rol" value={rol} onChange={(evento) => setRol(evento.target.value)}>
-            <option value="candidato">Candidato</option>
-            <option value="empresa">Empresa</option>
-          </select>
-        </p>
-        <button className="boton boton--primario" type="submit">
-          Entrar
-        </button>
-      </form>
+
+      {sesion ? (
+        <section className="tarjeta" aria-label="Sesión activa">
+          <p>
+            Ya inició sesión como <strong>{perfil?.nombre || sesion.user?.email}</strong>.
+          </p>
+          <Link
+            className="boton boton--primario boton--bloque"
+            to={perfil?.rol === 'empresa' ? '/empresa-vacantes' : '/mis-solicitudes'}
+          >
+            Ir a mi panel
+          </Link>
+          <button
+            className="boton boton--secundario boton--bloque"
+            type="button"
+            onClick={handleCerrarSesion}
+          >
+            Cerrar sesión
+          </button>
+        </section>
+      ) : (
+        <form className="tarjeta formulario-filtros" onSubmit={handleSubmit}>
+          <p className="campo-formulario">
+            <label htmlFor="email">Correo electrónico</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </p>
+
+          <p className="campo-formulario">
+            <label htmlFor="password">Contraseña</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </p>
+
+          {error && (
+            <p className="error" role="alert">
+              <strong>{error}</strong>
+            </p>
+          )}
+
+          <button
+            className="boton boton--primario boton--bloque"
+            type="submit"
+            disabled={cargando}
+          >
+            {cargando ? 'Iniciando sesión...' : 'Iniciar sesión'}
+          </button>
+
+          <Link className="boton boton--secundario boton--bloque" to="/registro-candidato">
+            Crear cuenta de candidato
+          </Link>
+        </form>
+      )}
     </main>
   )
 }
-
-export default Login
