@@ -57,8 +57,12 @@ export function AuthProvider({ children }) {
     if (supabase) await supabase.auth.signOut()
   }
 
+  const actualizarPerfil = (datos) => {
+    setPerfil((actual) => ({ ...actual, ...datos }))
+  }
+
   return (
-    <AuthContext.Provider value={{ sesion, perfil, cargando, cerrarSesion }}>
+    <AuthContext.Provider value={{ sesion, perfil, cargando, cerrarSesion, actualizarPerfil }}>
       {children}
     </AuthContext.Provider>
   )

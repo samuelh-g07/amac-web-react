@@ -21,6 +21,9 @@ function VacanteCard({ vacante }) {
 
   return (
     <article className="tarjeta vacante">
+      {vacante.empresa?.logo_url && (
+        <img src={vacante.empresa.logo_url} alt="" width="72" height="72" />
+      )}
       <h3 className="vacante__titulo">{vacante.titulo}</h3>
       <p className="vacante__empresa">{empresa}</p>
       <p className="vacante__ubicacion">{vacante.ubicacion}</p>

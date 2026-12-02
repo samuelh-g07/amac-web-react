@@ -10,6 +10,11 @@ import RegistroCandidato from './pages/RegistroCandidato'
 import RegistroEmpresa from './pages/RegistroEmpresa'
 import PublicarVacante from './pages/PublicarVacante'
 import EmpresaVacantes from './pages/EmpresaVacantes'
+import Perfil from './pages/Perfil'
+import Admin from './pages/Admin'
+import Favoritos from './pages/Favoritos'
+import RecuperarContrasena from './pages/RecuperarContrasena'
+import RestablecerContrasena from './pages/RestablecerContrasena'
 import NoEncontrada from './pages/NoEncontrada'
 
 function App() {
@@ -22,6 +27,8 @@ function App() {
         <Route path="/registro-candidato" element={<RegistroCandidato />} />
         <Route path="/registro-empresa" element={<RegistroEmpresa />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
+        <Route path="/restablecer" element={<RestablecerContrasena />} />
         <Route
           path="/mis-solicitudes"
           element={
@@ -35,6 +42,30 @@ function App() {
           element={
             <ProtectedRoute rol="empresa">
               <EmpresaVacantes />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/perfil"
+          element={
+            <ProtectedRoute rol={['candidato', 'empresa']}>
+              <Perfil />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/favoritos"
+          element={
+            <ProtectedRoute rol="candidato">
+              <Favoritos />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute rol="admin">
+              <Admin />
             </ProtectedRoute>
           }
         />

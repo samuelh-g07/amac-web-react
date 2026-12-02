@@ -69,6 +69,9 @@ export default function NavBar() {
                   <NavLink to="/mis-solicitudes">Mis solicitudes</NavLink>
                 </li>
                 <li>
+                  <NavLink to="/favoritos">Favoritas</NavLink>
+                </li>
+                <li>
                   <NavLink to="/perfil">Mi perfil</NavLink>
                 </li>
                 <li>
@@ -92,6 +95,9 @@ export default function NavBar() {
                 </li>
                 <li>
                   <NavLink to="/publicar-vacante">Publicar vacante</NavLink>
+                </li>
+                <li>
+                  <NavLink to="/perfil">Mi perfil</NavLink>
                 </li>
                 <li>
                   <button

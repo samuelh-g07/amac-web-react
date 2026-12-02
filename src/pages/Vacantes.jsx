@@ -37,20 +37,28 @@ function Vacantes() {
         return
       }
 
-      let consulta = supabase
-        .from('vacantes')
-        .select('*, empresa:perfiles(nombre)')
-        .eq('estado', 'activa')
-        .order('creada_en', { ascending: false })
+      const armarConsulta = (conLogo) => {
+        let consulta = supabase
+          .from('vacantes')
+          .select(conLogo ? '*, empresa:perfiles(nombre, logo_url)' : '*, empresa:perfiles(nombre)')
+          .eq('estado', 'activa')
+          .order('creada_en', { ascending: false })
 
-      const busqueda = textoBusqueda(filtros.busqueda)
-      if (busqueda) {
-        consulta = consulta.or(`titulo.ilike.%${busqueda}%,ubicacion.ilike.%${busqueda}%`)
+        const busqueda = textoBusqueda(filtros.busqueda)
+        if (busqueda) {
+          consulta = consulta.or(`titulo.ilike.%${busqueda}%,ubicacion.ilike.%${busqueda}%`)
+        }
+        if (filtros.horario) consulta = consulta.eq('horario', filtros.horario)
+        if (filtros.categoria) consulta = consulta.eq('categoria', filtros.categoria)
+        return consulta
       }
-      if (filtros.horario) consulta = consulta.eq('horario', filtros.horario)
-      if (filtros.categoria) consulta = consulta.eq('categoria', filtros.categoria)
 
-      const { data, error: errorConsulta } = await consulta
+      let { data, error: errorConsulta } = await armarConsulta(true)
+      if (errorConsulta) {
+        const segundo = await armarConsulta(false)
+        data = segundo.data
+        errorConsulta = segundo.error
+      }
       if (!activa) return
       if (errorConsulta) {
         setVacantes([])

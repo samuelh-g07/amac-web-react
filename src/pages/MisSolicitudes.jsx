@@ -25,7 +25,7 @@ function MisSolicitudes() {
 
     const { data, error: errorConsulta } = await supabase
       .from('solicitudes')
-      .select('id, estatus, creada_en, vacante:vacantes(id, titulo, ubicacion, empresa:perfiles(nombre))')
+      .select('id, estatus, etapa, estatus_actualizado_en, creada_en, vacante:vacantes(id, titulo, ubicacion, empresa:perfiles(nombre))')
       .eq('candidato_id', sesion.user.id)
       .order('creada_en', { ascending: false })
 
@@ -60,6 +60,8 @@ function MisSolicitudes() {
     id: solicitud.id,
     estado: ESTADOS[solicitud.estatus],
     fecha: solicitud.creada_en,
+    etapa: solicitud.etapa,
+    fechaEstatus: solicitud.estatus_actualizado_en,
     vacante: {
       id: solicitud.vacante?.id,
       titulo: solicitud.vacante?.titulo,

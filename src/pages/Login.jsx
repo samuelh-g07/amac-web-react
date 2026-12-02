@@ -129,6 +129,9 @@ export default function Login() {
             {cargando ? 'Iniciando sesión...' : 'Iniciar sesión'}
           </button>
 
+          <Link className="boton boton--secundario boton--bloque" to="/recuperar-contrasena">
+            Olvidé mi contraseña
+          </Link>
           <Link className="boton boton--secundario boton--bloque" to="/registro-candidato">
             Crear cuenta de candidato
           </Link>

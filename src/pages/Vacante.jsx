@@ -26,11 +26,21 @@ export default function Vacante() {
         return
       }
 
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('vacantes')
-        .select('*, empresa:perfiles(nombre)')
+        .select('*, empresa:perfiles(nombre, logo_url)')
         .eq('id', id)
         .maybeSingle()
+
+      if (error) {
+        const segundo = await supabase
+          .from('vacantes')
+          .select('*, empresa:perfiles(nombre)')
+          .eq('id', id)
+          .maybeSingle()
+        data = segundo.data
+        error = segundo.error
+      }
 
       if (!activa) return
       setVacante(error ? null : data)
@@ -42,6 +52,24 @@ export default function Vacante() {
       activa = false
     }
   }, [id])
+
+  const guardarFavorita = async () => {
+    setMensaje('')
+    if (!supabase || !sesion?.user?.id) return
+    const { error } = await supabase.from('favoritos').insert({
+      candidato_id: sesion.user.id,
+      vacante_id: Number(id),
+    })
+    if (!error) {
+      setMensaje('Vacante guardada en favoritas.')
+      return
+    }
+    if (error.code === '23505') {
+      setMensaje('Esta vacante ya está en favoritas.')
+      return
+    }
+    setMensaje('No se pudo guardar. Ejecute supabase/extras.sql.')
+  }
 
   const postularme = async () => {
     setMensaje('')
@@ -92,6 +120,9 @@ export default function Vacante() {
       <header className="cabecera-pagina">
         <p className="sobretitulo">Detalle de vacante</p>
         <h1>{vacante.titulo}</h1>
+        {vacante.empresa?.logo_url && (
+          <img src={vacante.empresa.logo_url} alt="" width="96" height="96" />
+        )}
         <p>{vacante.empresa?.nombre}</p>
       </header>
 
@@ -131,14 +162,23 @@ export default function Vacante() {
         )}
 
         {sesion && perfil?.rol === 'candidato' && (
-          <button
-            className="boton boton--primario boton--bloque"
-            type="button"
-            onClick={postularme}
-            disabled={enviando}
-          >
-            {enviando ? 'Enviando...' : 'Postularme'}
-          </button>
+          <>
+            <button
+              className="boton boton--primario boton--bloque"
+              type="button"
+              onClick={postularme}
+              disabled={enviando}
+            >
+              {enviando ? 'Enviando...' : 'Postularme'}
+            </button>
+            <button
+              className="boton boton--secundario boton--bloque"
+              type="button"
+              onClick={guardarFavorita}
+            >
+              Guardar en favoritas
+            </button>
+          </>
         )}
 
         {telefono && (

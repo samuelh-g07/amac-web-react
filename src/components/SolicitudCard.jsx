@@ -53,6 +53,13 @@ function SolicitudCard({ solicitud, onCancelar }) {
       <p>
         <time dateTime={solicitud.fecha}>{formatearFecha(solicitud.fecha)}</time>
       </p>
+      {solicitud.etapa && <p>Etapa: {solicitud.etapa}</p>}
+      {solicitud.fechaEstatus && (
+        <p>
+          Último cambio de estatus:{' '}
+          <time dateTime={solicitud.fechaEstatus}>{formatearFecha(solicitud.fechaEstatus)}</time>
+        </p>
+      )}
       <p>{estatus.mensaje}</p>
       <Link className="boton boton--secundario" to={`/vacante/${vacante.id}`}>
         Ver vacante

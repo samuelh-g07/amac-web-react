@@ -61,7 +61,7 @@ export default function EmpresaVacantes() {
     setSolicitudes([])
     const { data, error: errorSolicitudes } = await supabase
       .from('solicitudes')
-      .select('id, estatus, creada_en, candidato:perfiles(nombre, edad, colonia, experiencia)')
+      .select('id, estatus, etapa, estatus_actualizado_en, creada_en, candidato:perfiles(nombre, edad, colonia, experiencia)')
       .eq('vacante_id', vacante.id)
       .neq('estatus', 'Cancelada')
       .order('creada_en', { ascending: false })
@@ -73,8 +73,8 @@ export default function EmpresaVacantes() {
     setSolicitudes(data || [])
   }
 
-  const cambiarEstatus = async (id, estatus) => {
-    const { error: errorUpdate } = await supabase.from('solicitudes').update({ estatus }).eq('id', id)
+  const cambiarEstatus = async (id, cambios) => {
+    const { error: errorUpdate } = await supabase.from('solicitudes').update(cambios).eq('id', id)
     if (errorUpdate) {
       setError('No se pudo cambiar el estatus.')
       return
@@ -199,15 +199,34 @@ export default function EmpresaVacantes() {
                 <p>{solicitud.candidato?.edad} años · {solicitud.candidato?.colonia}</p>
                 <p>{solicitud.candidato?.experiencia}</p>
                 <p>Estatus: {solicitud.estatus}</p>
+                {solicitud.etapa && <p>Etapa: {solicitud.etapa}</p>}
+                {solicitud.estatus_actualizado_en && (
+                  <p>Último cambio: {formatearFecha(solicitud.estatus_actualizado_en)}</p>
+                )}
+                <p className="campo-formulario">
+                  <label htmlFor={`etapa-${solicitud.id}`}>Etapa del proceso</label>
+                  <select
+                    id={`etapa-${solicitud.id}`}
+                    defaultValue={solicitud.etapa || 'Documentos'}
+                    onChange={(e) => cambiarEstatus(solicitud.id, {
+                      etapa: e.target.value,
+                      estatus: solicitud.estatus === 'Enviada' ? 'En revisión' : solicitud.estatus,
+                    })}
+                  >
+                    <option value="Documentos">Documentos</option>
+                    <option value="Entrevista">Entrevista</option>
+                    <option value="Decisión">Decisión</option>
+                  </select>
+                </p>
                 {solicitud.estatus !== 'Aceptada' && solicitud.estatus !== 'Rechazada' && (
                   <>
-                    <button type="button" className="boton boton--secundario" onClick={() => cambiarEstatus(solicitud.id, 'En revisión')}>
+                    <button type="button" className="boton boton--secundario" onClick={() => cambiarEstatus(solicitud.id, { estatus: 'En revisión' })}>
                       En revisión
                     </button>
-                    <button type="button" className="boton boton--primario" onClick={() => cambiarEstatus(solicitud.id, 'Aceptada')}>
+                    <button type="button" className="boton boton--primario" onClick={() => cambiarEstatus(solicitud.id, { estatus: 'Aceptada' })}>
                       Aceptar
                     </button>
-                    <button type="button" className="boton boton--secundario" onClick={() => cambiarEstatus(solicitud.id, 'Rechazada')}>
+                    <button type="button" className="boton boton--secundario" onClick={() => cambiarEstatus(solicitud.id, { estatus: 'Rechazada' })}>
                       Rechazar
                     </button>
                   </>
