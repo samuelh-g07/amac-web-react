@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import logo from '../assets/logo-amac.png';
 
 export default function NavBar() {
   const { sesion, perfil, cerrarSesion } = useAuth() || {};
@@ -24,7 +25,7 @@ export default function NavBar() {
         <Link className="marca-header" to="/">
           <img
             className="logo-header"
-            src="/img/logo-amac.png"
+            src={logo}
             alt=""
             width="669"
             height="333"
@@ -69,9 +70,6 @@ export default function NavBar() {
                   <NavLink to="/mis-solicitudes">Mis solicitudes</NavLink>
                 </li>
                 <li>
-                  <NavLink to="/favoritos">Favoritas</NavLink>
-                </li>
-                <li>
                   <NavLink to="/perfil">Mi perfil</NavLink>
                 </li>
                 <li>
@@ -95,9 +93,6 @@ export default function NavBar() {
                 </li>
                 <li>
                   <NavLink to="/publicar-vacante">Publicar vacante</NavLink>
-                </li>
-                <li>
-                  <NavLink to="/perfil">Mi perfil</NavLink>
                 </li>
                 <li>
                   <button
