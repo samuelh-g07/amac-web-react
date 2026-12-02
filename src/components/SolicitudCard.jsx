@@ -48,9 +48,7 @@ function SolicitudCard({ solicitud, onCancelar }) {
       <span className={estatus.clase}>{estatus.texto}</span>
       <h3>{vacante.titulo}</h3>
       <p className="ubicacion">{vacante.empresa}</p>
-      <p>
-        {vacante.colonia} · {vacante.municipio}, N.L.
-      </p>
+      <p>{vacante.ubicacion || [vacante.colonia, vacante.municipio].filter(Boolean).join(', ')}</p>
       <p>Fecha de postulación:</p>
       <p>
         <time dateTime={solicitud.fecha}>{formatearFecha(solicitud.fecha)}</time>
@@ -63,7 +61,7 @@ function SolicitudCard({ solicitud, onCancelar }) {
         <button
           className="boton boton--secundario"
           type="button"
-          onClick={() => onCancelar(solicitud.vacanteId)}
+          onClick={() => onCancelar(solicitud.id)}
         >
           Cancelar
         </button>

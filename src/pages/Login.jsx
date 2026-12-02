@@ -132,6 +132,9 @@ export default function Login() {
           <Link className="boton boton--secundario boton--bloque" to="/registro-candidato">
             Crear cuenta de candidato
           </Link>
+          <Link className="boton boton--secundario boton--bloque" to="/registro-empresa">
+            Crear cuenta de empresa
+          </Link>
         </form>
       )}
     </main>

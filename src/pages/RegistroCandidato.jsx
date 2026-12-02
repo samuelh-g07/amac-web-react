@@ -91,47 +91,7 @@ export default function RegistroCandidato() {
   };
 
   return (
-    <>
-      <a className="saltar-contenido" href="#principal">
-        Saltar al contenido
-      </a>
-
-      <header className="encabezado contenedor">
-        <Link className="marca-header" to="/">
-          <img
-            className="logo-header"
-            src="/img/logo-amac.png"
-            alt=""
-            width="669"
-            height="333"
-          />
-          <span className="textos-marca">
-            <span className="nombre-empresa-nav">AMAC</span>
-            <span className="descripcion-web-nav">Bolsa de trabajo</span>
-          </span>
-        </Link>
-        <nav aria-label="Navegación principal">
-          <Link className="menu-movil solo-movil" to="/menu">
-            <span>Menú</span>
-          </Link>
-          <ul className="nav-lista">
-            <li>
-              <Link to="/">Vacantes</Link>
-            </li>
-            <li>
-              <Link to="/mis-solicitudes">Mis solicitudes</Link>
-            </li>
-            <li>
-              <Link to="/login">Iniciar sesión</Link>
-            </li>
-            <li>
-              <Link to="/empresa-vacantes">Modo empresa</Link>
-            </li>
-          </ul>
-        </nav>
-      </header>
-
-      <main id="principal" className="pagina pagina--angosta contenedor">
+    <main id="principal" className="pagina pagina--angosta contenedor">
         <header className="cabecera-pagina">
           <p className="sobretitulo">Registro de candidato</p>
           <h1>Cuéntenos sobre usted</h1>
@@ -300,23 +260,6 @@ export default function RegistroCandidato() {
             Cancelar
           </Link>
         </form>
-      </main>
-
-      <aside aria-label="Ayuda de AMAC">
-        <a className="ayuda" href="#contacto-amac">
-          ¿Necesita ayuda? Ver contacto de AMAC
-        </a>
-      </aside>
-
-      <footer className="pie contenedor">
-        <p>AMAC · Empleo para personas de 60 años y más</p>
-        <p>Monterrey y su zona metropolitana, Nuevo León</p>
-        <div id="contacto-amac">
-          <p>
-            <strong>Ayuda de AMAC</strong>
-          </p>
-        </div>
-      </footer>
-    </>
+    </main>
   );
 }

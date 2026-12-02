@@ -1,4 +1,4 @@
-const CATEGORIAS = [
+export const CATEGORIAS = [
   'Administración y recepción',
   'Ventas',
   'Educación y cultura',
@@ -7,7 +7,7 @@ const CATEGORIAS = [
   'Atención a clientes',
 ]
 
-const HORARIOS = ['Matutino', 'Vespertino', 'Medio tiempo', 'Fines de semana']
+export const HORARIOS = ['Matutino', 'Vespertino', 'Medio tiempo', 'Fines de semana']
 
 function Filtros({ filtros, setFiltros, onLimpiar }) {
   const cambiar = (e) => {

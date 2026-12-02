@@ -51,6 +51,9 @@ export default function NavBar() {
                   <NavLink to="/registro-candidato">Crear cuenta</NavLink>
                 </li>
                 <li>
+                  <NavLink to="/registro-empresa">Registrar empresa</NavLink>
+                </li>
+                <li>
                   <NavLink to="/login">Iniciar sesión</NavLink>
                 </li>
               </>
