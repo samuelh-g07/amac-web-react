@@ -120,10 +120,9 @@ export default function Vacante() {
       <header className="cabecera-pagina">
         <p className="sobretitulo">Detalle de vacante</p>
         <h1>{vacante.titulo}</h1>
-        {vacante.empresa?.logo_url && (
-          <img src={vacante.empresa.logo_url} alt="" width="96" height="96" />
+        {vacante.empresa?.nombre && vacante.empresa.nombre !== 'Sin nombre' && (
+          <p>{vacante.empresa.nombre}</p>
         )}
-        <p>{vacante.empresa?.nombre}</p>
       </header>
 
       <section className="tarjeta" aria-label="Información del empleo">

@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
 
 function nombreEmpresa(vacante) {
-  if (vacante.empresa && typeof vacante.empresa === 'object') return vacante.empresa.nombre
-  return vacante.empresa || ''
+  const nombre = vacante.empresa && typeof vacante.empresa === 'object'
+    ? vacante.empresa.nombre
+    : vacante.empresa
+  if (!nombre || nombre === 'Sin nombre') return ''
+  return nombre
 }
 
 function formatearFecha(fecha) {
@@ -21,11 +24,8 @@ function VacanteCard({ vacante }) {
 
   return (
     <article className="tarjeta vacante">
-      {vacante.empresa?.logo_url && (
-        <img src={vacante.empresa.logo_url} alt="" width="72" height="72" />
-      )}
       <h3 className="vacante__titulo">{vacante.titulo}</h3>
-      <p className="vacante__empresa">{empresa}</p>
+      {empresa && <p className="vacante__empresa">{empresa}</p>}
       <p className="vacante__ubicacion">{vacante.ubicacion}</p>
       <p className="vacante__categoria">Categoría: {vacante.categoria}</p>
       <p className="vacante__sueldo">
