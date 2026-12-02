@@ -1,5 +1,9 @@
 import { Link } from 'react-router-dom'
-import { CATEGORIAS, JORNADAS, MODALIDADES } from '../data/vacantes'
+
+function nombreEmpresa(vacante) {
+  if (vacante.empresa && typeof vacante.empresa === 'object') return vacante.empresa.nombre
+  return vacante.empresa || ''
+}
 
 function formatearFecha(fecha) {
   return new Date(fecha).toLocaleDateString('es-MX', {
@@ -11,34 +15,32 @@ function formatearFecha(fecha) {
 }
 
 function VacanteCard({ vacante }) {
+  const empresa = nombreEmpresa(vacante)
+  const fecha = vacante.creada_en || vacante.fecha
+  const sueldo = Number(vacante.sueldo)
+
   return (
     <article className="tarjeta vacante">
       <h3 className="vacante__titulo">{vacante.titulo}</h3>
-      <p className="vacante__empresa">{vacante.empresa}</p>
-      <p className="vacante__ubicacion">
-        {vacante.colonia} · {vacante.municipio}, N.L.
-      </p>
-      <p className="vacante__jornada">
-        {JORNADAS[vacante.jornada]} · {MODALIDADES[vacante.modalidad]}
-      </p>
-      <p className="vacante__categoria">
-        Categoría: {CATEGORIAS[vacante.categoria]}
-      </p>
+      <p className="vacante__empresa">{empresa}</p>
+      <p className="vacante__ubicacion">{vacante.ubicacion}</p>
+      <p className="vacante__categoria">Categoría: {vacante.categoria}</p>
       <p className="vacante__sueldo">
-        ${vacante.sueldo.toLocaleString('es-MX')} MXN al mes
+        ${sueldo.toLocaleString('es-MX')} MXN al mes
       </p>
       <p className="vacante__horario">{vacante.horario}</p>
-      <p className="vacante__fecha">
-        Publicada el{' '}
-        <time dateTime={vacante.fecha}>{formatearFecha(vacante.fecha)}</time>
-      </p>
+      {fecha && (
+        <p className="vacante__fecha">
+          Publicada el <time dateTime={fecha}>{formatearFecha(fecha)}</time>
+        </p>
+      )}
       <Link
         className="boton boton--secundario vacante__boton"
         to={`/vacante/${vacante.id}`}
       >
         Ver detalle
         <span className="solo-lectores">
-          {' '}de {vacante.titulo}, {vacante.empresa}
+          {' '}de {vacante.titulo}, {empresa}
         </span>
       </Link>
     </article>

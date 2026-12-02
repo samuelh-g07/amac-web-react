@@ -1,44 +1,71 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import VacanteCard from '../components/VacanteCard'
 import Filtros from '../components/Filtros'
 import { IconoInfo } from '../components/Iconos'
-import { vacantes } from '../data/vacantes'
+import { supabase, supabaseConfigurado } from '../lib/supabase'
 
 const filtrosIniciales = {
   busqueda: '',
-  municipio: '',
   categoria: '',
   horario: '',
-  jornadas: [],
-  modalidades: [],
 }
 
-const coincideHorario = {
-  '': () => true,
-  manana: (v) => v.horaFin <= 14,
-  dia: (v) => v.horaFin <= 17,
-  tarde: (v) => v.horaInicio >= 10,
-}
-
-function normalizar(texto) {
-  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+function textoBusqueda(valor) {
+  return valor.trim().replace(/[%(),]/g, '')
 }
 
 function Vacantes() {
   const [filtros, setFiltros] = useState(filtrosIniciales)
+  const [vacantes, setVacantes] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
   const [mostrarFiltros, setMostrarFiltros] = useState(false)
 
-  const busqueda = normalizar(filtros.busqueda.trim())
+  useEffect(() => {
+    let activa = true
 
-  const filtradas = vacantes.filter(
-    (v) =>
-      normalizar(`${v.titulo} ${v.empresa}`).includes(busqueda) &&
-      (!filtros.municipio || v.municipio === filtros.municipio) &&
-      (!filtros.categoria || v.categoria === filtros.categoria) &&
-      coincideHorario[filtros.horario](v) &&
-      (filtros.jornadas.length === 0 || filtros.jornadas.includes(v.jornada)) &&
-      (filtros.modalidades.length === 0 || filtros.modalidades.includes(v.modalidad)),
-  )
+    async function cargar() {
+      setCargando(true)
+      setError('')
+
+      if (!supabaseConfigurado || !supabase) {
+        if (activa) {
+          setVacantes([])
+          setError('Faltan VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en .env.local.')
+          setCargando(false)
+        }
+        return
+      }
+
+      let consulta = supabase
+        .from('vacantes')
+        .select('*, empresa:perfiles(nombre)')
+        .eq('estado', 'activa')
+        .order('creada_en', { ascending: false })
+
+      const busqueda = textoBusqueda(filtros.busqueda)
+      if (busqueda) {
+        consulta = consulta.or(`titulo.ilike.%${busqueda}%,ubicacion.ilike.%${busqueda}%`)
+      }
+      if (filtros.horario) consulta = consulta.eq('horario', filtros.horario)
+      if (filtros.categoria) consulta = consulta.eq('categoria', filtros.categoria)
+
+      const { data, error: errorConsulta } = await consulta
+      if (!activa) return
+      if (errorConsulta) {
+        setVacantes([])
+        setError('No se pudieron cargar las vacantes.')
+      } else {
+        setVacantes(data ?? [])
+      }
+      setCargando(false)
+    }
+
+    cargar()
+    return () => {
+      activa = false
+    }
+  }, [filtros.busqueda, filtros.horario, filtros.categoria])
 
   const limpiar = () => setFiltros(filtrosIniciales)
 
@@ -60,17 +87,13 @@ function Vacantes() {
         <input
           type="search"
           id="busqueda"
-          placeholder="Puesto o palabra clave"
+          placeholder="Puesto o ubicación"
           autoComplete="off"
           value={filtros.busqueda}
           onChange={(e) => setFiltros({ ...filtros, busqueda: e.target.value })}
         />
         <button className="boton boton--primario" type="submit">Buscar</button>
       </form>
-
-      <p className="nota-ejemplo">
-        Datos de ejemplo: las empresas y vacantes de este diseño son ficticias.
-      </p>
 
       <button
         className="boton boton--secundario solo-movil"
@@ -96,19 +119,17 @@ function Vacantes() {
 
       <section className="resultados" aria-labelledby="titulo-resultados" aria-live="polite">
         <h2 id="titulo-resultados">
-          {filtradas.length} {filtradas.length === 1 ? 'vacante encontrada' : 'vacantes encontradas'}
+          {vacantes.length} {vacantes.length === 1 ? 'vacante encontrada' : 'vacantes encontradas'}
         </h2>
 
-        {filtradas.length === 0 ? (
-          <>
-            <p>No hay vacantes que coincidan con los filtros seleccionados.</p>
-            <button className="boton boton--secundario" type="button" onClick={limpiar}>
-              Ver todas las vacantes
-            </button>
-          </>
-        ) : (
+        {cargando && <p role="status">Cargando vacantes…</p>}
+        {!cargando && error && <p role="alert">{error}</p>}
+        {!cargando && !error && vacantes.length === 0 && (
+          <p>No hay vacantes para mostrar.</p>
+        )}
+        {!cargando && !error && vacantes.length > 0 && (
           <ul className="lista-vacantes">
-            {filtradas.map((v) => (
+            {vacantes.map((v) => (
               <li key={v.id}>
                 <VacanteCard vacante={v} />
               </li>
