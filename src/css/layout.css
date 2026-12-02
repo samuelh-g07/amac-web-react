@@ -31,7 +31,11 @@
 
 .logo-header {
   width: 5rem;
+  height: auto;
   flex-shrink: 0;
+  background: #ffffff;
+  border-radius: 0.35rem;
+  padding: 0.2rem;
 }
 
 .textos-marca {
