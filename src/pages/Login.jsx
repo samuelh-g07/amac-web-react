@@ -39,7 +39,9 @@ export default function Login() {
         .eq('id', data.user.id)
         .single()
 
-      if (perfilUsuario?.rol === 'empresa') {
+      if (perfilUsuario?.rol === 'admin') {
+        navigate('/admin')
+      } else if (perfilUsuario?.rol === 'empresa') {
         navigate('/empresa-vacantes')
       } else {
         navigate('/mis-solicitudes')
@@ -75,7 +77,13 @@ export default function Login() {
           </p>
           <Link
             className="boton boton--primario boton--bloque"
-            to={perfil?.rol === 'empresa' ? '/empresa-vacantes' : '/mis-solicitudes'}
+            to={
+              perfil?.rol === 'admin'
+                ? '/admin'
+                : perfil?.rol === 'empresa'
+                  ? '/empresa-vacantes'
+                  : '/mis-solicitudes'
+            }
           >
             Ir a mi panel
           </Link>
